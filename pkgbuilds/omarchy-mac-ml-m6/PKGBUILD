@@ -1,0 +1,58 @@
+# Maintainer: Joshua Warren <816217+joshuaswarren@users.noreply.github.com>
+
+# Draft skeleton: the M6 (T8152, J873) opt-in ML set, mirroring
+# omarchy-mac-ml-m5. Version floors stay unset until each row below is
+# qualified on an M6; pkgver 0 keeps the draft unbuildable into the repo
+# until then.
+pkgname=omarchy-mac-ml-m6
+pkgver=0
+pkgrel=1
+pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for M6 Macs (draft package set)'
+arch=('aarch64')
+groups=('omarchy-platform-apple-silicon')
+url='https://github.com/omacom/omarchy-pkgs'
+license=('MIT')
+
+# Kernel (G607): the M6 kernel is the linux-aurora variant releasing
+# 7.1.12-aurora-m6usb-ARCH. A packaged M6 kernel must carry: the full J873
+# board DT (t8152-j873.dts plus its ~28 includes -> t8152-j873g.dtb,
+# ADT-audited ANS/PMGR/USB/SMC); t8152-j873-nub-gpio.dtsi and the
+# apple,t8152-pinctrl driver match (losing either silently kills the front
+# USB hub); RUST_APPLE_MAILBOX=y + RUST_APPLE_RTKIT=y + DRM_ASAHI=m (every
+# out-of-tree module package links against these); the config floor
+# (RFKILL=y, CFG80211=y, the six MACSMC builtins; DCP/ADP/APPLE_AUDIO off,
+# simpledrm display); and the release string itself, which every
+# vermagic-matched module package hard-matches. ANE stays overlay + module,
+# never a kernel-patch merge.
+# TODO-G615: name the exact linux-aurora-* variant and its pkgver floor once
+# the M6 kernel recipe lands in this repository.
+
+# Wheel pin: marked slot. M6 lab work runs on mlx_omarchy-0.32.4.dev* wheels;
+# the newest recorded good stamp is 3603d8b07 (2026-11-27, 2B decode on boot
+# f4f07630). TODO-G615: floor omarchy-mlx at the release carrying the
+# M6-qualified wheel once the qual lands (G609/G610).
+
+# Mesa pin: mesa-1 1650fc1a33 (the omarchy-mlx #598 line pin, Mesa 26.1.4).
+# The packaged omarchy-mlx-vulkan driver at this pin enumerates and decodes
+# on G18G B1 (receipts 2026-11-22/24), so no -m6 Vulkan package exists: the
+# chip-scoped mesa-git-sha binding (omarchy-mlx #637) is for chips needing a
+# distinct driver.
+# TODO-G615: floor omarchy-mlx-vulkan at the release pinning 1650fc1a33 if
+# the recipe's _mesa_commit still sits older at publish time.
+
+# ane_h18: STAGED .ko, not DKMS. The m6usb kernel enforces arm64 BTI, so
+# ane_h18 must be built with clang LLVM=1 in the kernel tree; a DKMS on-box
+# build with the default toolchain produces a PAC-only .ko whose indirect
+# calls fault (found 2026-11-11 on ane_h18 f385cfa). The staged package is
+# vermagic-locked to 7.1.12-aurora-m6usb-ARCH and owns
+# /etc/modprobe.d/omarchy-ane-h18-m6.conf; Route B overlay apply is
+# single-use per boot, so a module cycle is not a recoverable path anyway.
+# ANE DT: the dual-engine nodes ship as the omarchy-ane overlay path
+# (m6-ane-dt.patch into dtb-overlays), never inside the kernel Image.
+
+depends=('linux-aurora'
+         'omarchy-mlx'
+         'omarchy-mlx-vulkan'
+         'omarchy-ane'
+         'omarchy-ane-h18-modules-aurora-m6usb'
+         'mil-hwx-compiler')
