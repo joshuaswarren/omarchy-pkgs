@@ -49,10 +49,13 @@ license=('MIT')
 # single-use per boot, so a module cycle is not a recoverable path anyway.
 # ANE DT: the dual-engine nodes ship as the omarchy-ane overlay path
 # (m6-ane-dt.patch into dtb-overlays), never inside the kernel Image.
+# Marked slot: omarchy-ane-h18-modules-aurora-m6usb is lab-built and has no
+# recipe or channel entry here yet, so naming it in depends makes the draft
+# unresolvable. TODO-G615: add it to depends once its recipe lands in this
+# repository; the staged-ko decision above stands either way.
 
 depends=('linux-aurora'
          'omarchy-mlx'
          'omarchy-mlx-vulkan'
          'omarchy-ane'
-         'omarchy-ane-h18-modules-aurora-m6usb'
          'mil-hwx-compiler')
