@@ -22,7 +22,13 @@ license=('MIT')
 # out-of-tree module package links against these); the config floor
 # (RFKILL=y, CFG80211=y, the six MACSMC builtins; DCP/ADP/APPLE_AUDIO off,
 # simpledrm display); and the release string itself, which every
-# vermagic-matched module package hard-matches. ANE stays overlay + module,
+# vermagic-matched module package hard-matches. The release string is a
+# build input, not a source fact: with the LOCALVERSION make variable unset
+# the tree's setlocalversion appends '+' and the Image reports
+# 7.1.12-aurora-m6usb-ARCH+, which matches no module built for
+# 7.1.12-aurora-m6usb-ARCH (every vermagic-locked package load fails
+# ENOEXEC). Build the packaged kernel with LOCALVERSION= set-empty
+# (verified 2026-11-30 on the DEC-40 rebuild). ANE stays overlay + module,
 # never a kernel-patch merge.
 # TODO-G615: name the exact linux-aurora-* variant and its pkgver floor once
 # the M6 kernel recipe lands in this repository.
@@ -46,7 +52,9 @@ license=('MIT')
 # calls fault (found 2026-11-11 on ane_h18 f385cfa). The staged package is
 # vermagic-locked to 7.1.12-aurora-m6usb-ARCH and owns
 # /etc/modprobe.d/omarchy-ane-h18-m6.conf; Route B overlay apply is
-# single-use per boot, so a module cycle is not a recoverable path anyway.
+# single-use per boot, and a refused probe leaves the module loaded with a
+# leaked ref that no unbind or rmmod clears without a reboot (verified
+# 2026-11-30), so a module cycle is not a recoverable path anyway.
 # ANE DT: the dual-engine nodes ship as the omarchy-ane overlay path
 # (m6-ane-dt.patch into dtb-overlays), never inside the kernel Image.
 # Marked slot: omarchy-ane-h18-modules-aurora-m6usb is lab-built and has no
