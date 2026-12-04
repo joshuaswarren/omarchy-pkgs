@@ -39,8 +39,17 @@ jobs:
         with:
           script: |
             const { readFileSync } = require('fs');
-            const { authorStatus } = require('./.github/scripts/auto-merge-pr.cjs');
-            const { resetBuildApproval } = require('./.github/scripts/approve-pr-workflows.cjs');
+            const autoMerge = require('./.github/scripts/auto-merge-pr.cjs');
+            const approvePrWorkflows = require('./.github/scripts/approve-pr-workflows.cjs');
+            // Version-tolerant (same lag-window crash class as
+            // build-pr.yml): fall back to unknown status and a no-op
+            // reset when the snapshot predates the exports.
+            const authorStatus = typeof autoMerge.authorStatus === 'function'
+              ? autoMerge.authorStatus
+              : async () => 'unknown';
+            const resetBuildApproval = typeof approvePrWorkflows.resetBuildApproval === 'function'
+              ? approvePrWorkflows.resetBuildApproval
+              : async () => {};
             const vouchStatus = await authorStatus({
               github, context, login: context.payload.pull_request.user.login,
               vouched: readFileSync('.github/VOUCHED.td', 'utf8'),
