@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 grep -q "speakerguardd" PKGBUILD || fail "PKGBUILD missing speakerguardd dependency"
-grep -q "pkgrel=2" PKGBUILD || fail "pkgrel not bumped (expected 2)"
+grep -q "pkgrel=3" PKGBUILD || fail "pkgrel not bumped (expected 3)"
 grep -q "usr/lib/omarchy-mlx" PKGBUILD || fail "PKGBUILD missing venv layout"
 if grep -nE "snapshot_download|hf_download|curl|wget" PKGBUILD >/dev/null; then
   fail "model download must live in omarchy-voice-models.sh, not package()"
