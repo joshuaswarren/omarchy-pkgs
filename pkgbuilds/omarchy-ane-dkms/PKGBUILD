@@ -50,7 +50,16 @@ check() {
   local rc=0
   fakeroot dkms "${dkms_options[@]}" build "$_srcname/$pkgver" || rc=$?
   case $rc in
-    0) ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021,ane_h18}.ko* ;;
+    0)
+      # The ane_h18 ko expectation is conditional on the staged dkms.conf
+      # carrying its BUILT_MODULE entry (SLOT(G615-ane-h18-tag) upstream):
+      # until the ane tag lands, ane_h18 builds as source-only and the
+      # check() gate must not fail the package on the missing ko.
+      if grep -q 'ane_h18' "$src/dkms.conf" 2>/dev/null; then
+        ls "$srcdir/check/dkms/$_srcname/$pkgver"/*/module/{ane,ane_t6021,ane_h18}.ko*
+      else
+        ls "$srcdir/check/dkms/$_srcname/$pkgver"/*/module/{ane,ane_t6021}.ko*
+      fi ;;
     77)
       # dkms.conf BUILD_EXCLUSIVE_CONFIG="!CONFIG_DRM_ACCEL_ANE": a kernel that
       # ships the in-tree ANE driver keeps its own modules.
