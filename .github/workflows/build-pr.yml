@@ -66,7 +66,13 @@ jobs:
           script: |
             const { readFileSync } = require('fs');
             const autoMerge = require('./.github/scripts/auto-merge-pr.cjs');
-            const { isBuildApproved } = require('./.github/scripts/approve-pr-workflows.cjs');
+            const approvePrWorkflows = require('./.github/scripts/approve-pr-workflows.cjs');
+            // Same lag-window tolerance: older snapshots export only
+            // approve. Without isBuildApproved, no auto-merge approval
+            // is granted (conservative: the gate keeps control).
+            const isBuildApproved = typeof approvePrWorkflows.isBuildApproved === 'function'
+              ? approvePrWorkflows.isBuildApproved
+              : async () => false;
             // Version-tolerant: older default-branch snapshots of the
             // script may not export authorStatus yet (hourly-sync lag).
             // Fall back to the conservative 'unknown' status instead of
