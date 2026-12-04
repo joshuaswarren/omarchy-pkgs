@@ -341,7 +341,12 @@ jobs:
           github-token: ${{ steps.read.outputs.token }}
           script: |
             const { readFileSync, writeFileSync } = require('fs');
-            const { planArms } = require('./.github/scripts/auto-merge-pr.cjs');
+            const autoMerge = require('./.github/scripts/auto-merge-pr.cjs');
+            // Lag-window tolerance: empty plan when the snapshot predates
+            // the planArms export (no arms enabled, nothing auto-built).
+            const planArms = typeof autoMerge.planArms === 'function'
+              ? autoMerge.planArms
+              : async () => [];
             const plan = await planArms({ github, context, core,
               groups: JSON.parse(process.env.GROUPS_JSON),
               vouched: readFileSync('.github/VOUCHED.td', 'utf8') });
