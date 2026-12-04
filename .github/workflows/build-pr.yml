@@ -65,8 +65,15 @@ jobs:
         with:
           script: |
             const { readFileSync } = require('fs');
-            const { authorStatus } = require('./.github/scripts/auto-merge-pr.cjs');
+            const autoMerge = require('./.github/scripts/auto-merge-pr.cjs');
             const { isBuildApproved } = require('./.github/scripts/approve-pr-workflows.cjs');
+            // Version-tolerant: older default-branch snapshots of the
+            // script may not export authorStatus yet (hourly-sync lag).
+            // Fall back to the conservative 'unknown' status instead of
+            // crashing the gate for every PR in that window.
+            const authorStatus = typeof autoMerge.authorStatus === 'function'
+              ? autoMerge.authorStatus
+              : async () => 'unknown';
             const status = await authorStatus({
               github, context, login: context.payload.pull_request.user.login,
               vouched: readFileSync('.github/VOUCHED.td', 'utf8'),
