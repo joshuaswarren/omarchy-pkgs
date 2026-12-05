@@ -56,9 +56,9 @@ check() {
       # until the ane tag lands, ane_h18 builds as source-only and the
       # check() gate must not fail the package on the missing ko.
       if grep -q 'ane_h18' "$src/dkms.conf" 2>/dev/null; then
-        ls "$srcdir/check/dkms/$_srcname/$pkgver"/*/module/{ane,ane_t6021,ane_h18}.ko*
+        ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021,ane_h18}.ko*
       else
-        ls "$srcdir/check/dkms/$_srcname/$pkgver"/*/module/{ane,ane_t6021}.ko*
+        ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021}.ko*
       fi ;;
     77)
       # dkms.conf BUILD_EXCLUSIVE_CONFIG="!CONFIG_DRM_ACCEL_ANE": a kernel that
