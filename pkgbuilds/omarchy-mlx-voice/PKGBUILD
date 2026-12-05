@@ -14,7 +14,7 @@ license=('MIT')
 # -m mlx_omarchy_assistant, omarchy-voice-setup execs the prefetch module
 # (the only network-needing step), and the unit runs the wake-word path.
 depends=('omarchy-mlx' 'speakerguardd' 'pipewire')
-checkdepends=('bash' 'unshare' 'systemd-analyze' 'python')
+checkdepends=('bash' 'util-linux' 'systemd' 'python')
 # The voice layer is authored in-tree: the source is the mlx-omarchy main
 # branch at a pinned commit, and the four files ship from packaging/voice/.
 _commit=052059ce1c2a992591c064cd558bbe6bc48f793b
