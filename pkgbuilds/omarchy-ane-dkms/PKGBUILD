@@ -55,7 +55,7 @@ check() {
       # carrying its BUILT_MODULE entry (SLOT(G615-ane-h18-tag) upstream):
       # until the ane tag lands, ane_h18 builds as source-only and the
       # check() gate must not fail the package on the missing ko.
-      if grep -q 'ane_h18' "$src/dkms.conf" 2>/dev/null; then
+      if grep -q 'ane_h18' "$srcdir/dkms/$_srcname-$pkgver/dkms.conf" 2>/dev/null; then
         ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021,ane_h18}.ko*
       else
         ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021}.ko*
