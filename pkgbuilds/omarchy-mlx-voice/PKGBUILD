@@ -22,7 +22,7 @@ sha256sums=('SKIP')
 options=('!strip')
 
 package() {
-  local src_voice="$srcdir/omarchy-mlx-$_commit/packaging/voice"
+  local src_voice="$srcdir/omarchy-mlx-${_commit}/packaging/voice"  # the archive extracts to the full-sha dir
   install -Dm755 "$src_voice/omarchy-voice" "$pkgdir/usr/bin/omarchy-voice"
   install -Dm755 "$src_voice/omarchy-voice-setup" "$pkgdir/usr/bin/omarchy-voice-setup"
   install -Dm644 "$src_voice/omarchy-voice.service" \
