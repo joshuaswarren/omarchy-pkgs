@@ -16,7 +16,7 @@ depends=('omarchy-mlx' 'speakerguardd' 'pipewire')
 checkdepends=('bash' 'unshare' 'systemd-analyze' 'python')
 # The voice layer is authored in-tree: the source is the mlx-omarchy main
 # branch at a pinned commit, and the four files ship from packaging/voice/.
-_commit=052059ce1c2
+_commit=052059ce1c2a992591c064cd558bbe6bc48f793b
 source=("omarchy-mlx-voice-$pkgver.tar.gz::$url/archive/$_commit.tar.gz")
 sha256sums=('0285d3781c286578a7d945efc273d318b2ca5024680acb0f2f69294ec376298f')
 options=('!strip')
