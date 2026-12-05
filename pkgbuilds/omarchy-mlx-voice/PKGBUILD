@@ -18,7 +18,7 @@ checkdepends=('bash' 'unshare' 'systemd-analyze' 'python')
 # branch at a pinned commit, and the four files ship from packaging/voice/.
 _commit=052059ce1c2
 source=("omarchy-mlx-voice-$pkgver.tar.gz::$url/archive/$_commit.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('0285d3781c286578a7d945efc273d318b2ca5024680acb0f2f69294ec376298f')
 options=('!strip')
 
 package() {

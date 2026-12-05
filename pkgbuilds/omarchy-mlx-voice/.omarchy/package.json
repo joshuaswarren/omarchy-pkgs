@@ -1,0 +1,12 @@
+{
+  "source": "local",
+  "min_release_age": "24h",
+  "upstream": {
+    "watch": {
+      "github": "joshuaswarren/omarchy-mlx",
+      "pattern": "commit/(?P<commit>[0-9a-f]{40})",
+      "mode": "manual"
+    }
+  },
+  "sync": false
+}
