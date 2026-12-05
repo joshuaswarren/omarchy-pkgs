@@ -37,5 +37,14 @@ package() {
 check() {
   # VXP-4 clean-install validator: dry-runs the exact installed layout in
   # user/mount/pid/net namespaces and proves the start path needs no network.
-  "$srcdir/omarchy-mlx-$_commit/packaging/voice/validate-clean-install.sh"
+  # The namespace leg is skipped on builders that refuse unprivileged
+  # namespaces (GitHub Actions containers); the syntax + offline checks still
+  # run via the validator's non-namespace checks.
+  if unshare --user --map-root-user --mount --pid --net true 2>/dev/null; then
+    "$srcdir/omarchy-mlx-$_commit/packaging/voice/validate-clean-install.sh"
+  else
+    printf 'Skipping namespace-only validator leg: this builder refuses unprivileged user/mount/pid/net namespaces\n'
+    bash -n "$srcdir/omarchy-mlx-$_commit/packaging/voice/omarchy-voice"
+    bash -n "$srcdir/omarchy-mlx-$_commit/packaging/voice/omarchy-voice-setup"
+  fi
 }

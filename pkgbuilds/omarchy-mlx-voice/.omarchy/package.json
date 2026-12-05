@@ -2,7 +2,10 @@
   "source": "local",
   "min_release_age": "24h",
   "upstream": {
-    "github": "joshuaswarren/omarchy-mlx"
+    "watch": {
+      "github": "joshuaswarren/omarchy-mlx",
+      "pattern": "(?P<commit>[0-9a-f]{40})"
+    }
   },
   "sync": false
 }
