@@ -4,7 +4,7 @@
   "upstream": {
     "watch": {
       "github": "joshuaswarren/omarchy-mlx",
-      "pattern": "(?P<commit>[0-9a-f]{40})"
+      "pattern": "commit/(?P<version>[0-9a-f]{40})"
     }
   },
   "sync": false
