@@ -2,7 +2,7 @@
 
 pkgname=omarchy-mac-ml
 pkgver=1
-pkgrel=3
+pkgrel=4
 pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for Apple Silicon Macs'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
@@ -18,9 +18,9 @@ source=("omarchy-voice"
         "omarchy-mac-ml.install")
 sha256sums=('2700186c2e21752c04b2ac32c70ec4c3caf3c40e122c22e28cc9dc7a0b328bd8'
             '4dacc21ff1740ac56190da3c18010cf7cce1000fc94f107d88944b77d2f794c1'
-            '007efd112efc563a34bd365e511f1c7538be1a497e254edea61654716b9552d5'
+            '00c826c0b2e5af098a264cdcfd7c4e525d623d6b39b60363d967d475b1d61b94'
             '644d0d39195414e65381223d3c452eb9d675e5108eb5c537517c757c010b50dc'
-            '7a544a4b787905995b4a7ab09a851a6d49a42494df0c135b01d80cb7b4282c62')
+            'd491bb3c41458f11c8199f4d0cb5088020b707f9a5c29ea2cd645310d48afe3b')
 
 package() {
   cd "$srcdir"
