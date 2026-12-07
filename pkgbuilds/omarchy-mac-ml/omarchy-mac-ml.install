@@ -5,7 +5,7 @@
 # user-writable paths.
 post_install() {
   echo "omarchy-mac-ml: voice runtime installed."
-  echo "  models are NOT included; run: omarchy-voice-models.sh"
+  echo "  models are NOT included; run: /usr/lib/omarchy-mlx/omarchy-voice-models.sh"
   echo "  then enable the per-user service: systemctl --user enable --now omarchy-voice.service"
 }
 

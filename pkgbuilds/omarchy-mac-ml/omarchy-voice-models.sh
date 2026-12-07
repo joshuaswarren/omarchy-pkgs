@@ -8,12 +8,13 @@ set -euo pipefail
 
 ENV_FILE=${OMARCHY_VOICE_ENV_FILE:-/usr/lib/omarchy-mlx/voice-models.env}
 VENV=${OMARCHY_VOICE_VENV:-/usr/lib/omarchy-mlx/venv}
-MODELS_DIR=${OMARCHY_VOICE_MODELS_DIR:-/usr/lib/omarchy-mlx/models}
 
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 : "${OMARCHY_VOICE_MODEL:?set OMARCHY_VOICE_MODEL in $ENV_FILE}"
 : "${OMARCHY_VOICE_REVISION:?set OMARCHY_VOICE_REVISION in $ENV_FILE}"
+# Same rule as the omarchy-voice entry: the env file names the model dir.
+MODELS_DIR=${OMARCHY_VOICE_MODELS_DIR:-/usr/lib/omarchy-mlx/models}
 
 mkdir -p "$MODELS_DIR"
 "$VENV/bin/python" - "$OMARCHY_VOICE_MODEL" "$OMARCHY_VOICE_REVISION" "$MODELS_DIR" <<'PY'
