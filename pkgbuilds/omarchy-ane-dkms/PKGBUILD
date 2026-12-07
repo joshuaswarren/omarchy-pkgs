@@ -3,7 +3,7 @@
 pkgname=omarchy-ane-dkms
 _srcname=omarchy-ane
 pkgver=0.5.14
-pkgrel=1  # SLOT(G615-ane-h18-tag): dkms.conf still lacks BUILT_MODULE_NAME[2]=ane_h18 (v0.5.14 checked 2026-12-04); pkgver follows the ane tag when it lands
+pkgrel=2  # SLOT(G615-ane-h18-tag): dkms.conf still lacks BUILT_MODULE_NAME[2]=ane_h18 (v0.5.14 checked 2026-12-04); pkgver follows the ane tag when it lands
 pkgdesc='Apple Neural Engine kernel modules for Apple Silicon Macs (DKMS, for kernels without the in-tree driver)'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
