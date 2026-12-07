@@ -2,7 +2,7 @@
 
 pkgname=omarchy-mac-ml
 pkgver=1
-pkgrel=3
+pkgrel=4
 pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for Apple Silicon Macs'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
@@ -15,12 +15,14 @@ source=("omarchy-voice"
         "omarchy-voice.service"
         "omarchy-voice-models.sh"
         "omarchy-voice-models.env"
-        "omarchy-mac-ml.install")
+        "omarchy-mac-ml.install"
+        "LICENSE")
 sha256sums=('2700186c2e21752c04b2ac32c70ec4c3caf3c40e122c22e28cc9dc7a0b328bd8'
             '4dacc21ff1740ac56190da3c18010cf7cce1000fc94f107d88944b77d2f794c1'
             '007efd112efc563a34bd365e511f1c7538be1a497e254edea61654716b9552d5'
             '644d0d39195414e65381223d3c452eb9d675e5108eb5c537517c757c010b50dc'
-            '7a544a4b787905995b4a7ab09a851a6d49a42494df0c135b01d80cb7b4282c62')
+            '7a544a4b787905995b4a7ab09a851a6d49a42494df0c135b01d80cb7b4282c62'
+            'a74138dc7f24477a0bdb283cfa7651db16d31e82b17a0c79dd7fcc9bd275431f')
 
 package() {
   cd "$srcdir"
@@ -35,6 +37,7 @@ package() {
   install -Dm755 omarchy-voice-models.sh "$pkgdir/usr/lib/omarchy-mlx/omarchy-voice-models.sh"
   install -Dm644 omarchy-voice.service "$pkgdir/usr/lib/systemd/user/omarchy-voice.service"
   install -Dm644 omarchy-voice-models.env "$pkgdir/usr/lib/omarchy-mlx/voice-models.env"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 
   # Model download is a separate, explicit step: the package stays a valid
   # offline runtime and the models land in the operator-chosen directory.

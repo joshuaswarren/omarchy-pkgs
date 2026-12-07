@@ -2,7 +2,7 @@
 
 pkgname=omarchy-mlx-voice
 pkgver=0.7.40
-pkgrel=1
+pkgrel=2
 pkgdesc='Omarchy offline voice assistant (wake word -> STT -> local MLX model -> Kokoro TTS; mlx package voice layer)'
 conflicts=('omarchy-mac-ml' 'omarchy-mac-ml-voice')
 arch=('aarch64')
@@ -32,6 +32,8 @@ package() {
     "$pkgdir/usr/share/doc/omarchy-mlx-voice/README.md"
   install -Dm755 "$src_voice/validate-clean-install.sh" \
     "$pkgdir/usr/share/omarchy-mlx-voice/validate-clean-install.sh"
+  install -Dm644 "$srcdir/omarchy-mlx-${_commit}/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 
 check() {
