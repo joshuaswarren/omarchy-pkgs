@@ -237,9 +237,13 @@ if [[ $KEEP_BUILD_WORKSPACE == "1" ]]; then
   print_info "Keeping existing build workspace..."
 else
   print_info "Cleaning build workspace..."
-  rm -rf "${BUILD_OUTPUT_DIR:?}"/*
+  rm -rf "${BUILD_OUTPUT_DIR:?}"/* "$BUILD_OUTPUT_DIR/.artifacts"
 fi
 mkdir -p "$BUILD_OUTPUT_DIR"
+# Containers run as their own builder uid; the manifests build.sh records
+# here must stay writable to them and removable by this (outer) user. Best
+# effort: a kept workspace can hold the dir under a container uid already.
+install -d -m 0777 "$BUILD_OUTPUT_DIR/.artifacts" 2>/dev/null || true
 
 # Show package info
 if [[ -n "$PACKAGES" ]]; then

@@ -411,10 +411,11 @@ jobs:
         if: steps.build.outputs.built == 'true'
         id: pack
         env:
+          PACKAGE: ${{ matrix.package }}
           TARGET_ARCH: ${{ matrix.arch }}
         run: |
           source helpers/artifact-helpers.sh
-          pack_packages "build-output/edge/$TARGET_ARCH" packages.tar
+          pack_owned_packages "build-output/edge/$TARGET_ARCH" "$PACKAGE" packages.tar
           tar -tvf packages.tar
       # Each package as an artifact of its own, with an index beside them
       # (.github/actions/upload-packages). They go before packages.tar: a

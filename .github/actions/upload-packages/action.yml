@@ -45,7 +45,17 @@ runs:
         out="$RUNNER_TEMP/upload-packages"
         rm -rf "$out"; mkdir -p "$out"
         entries=() n=0
-        for f in "$SRC"/*.pkg.tar.zst; do
+        # A build staged with in-repo deps drops their outputs beside this
+        # recipe's own; the index binds files to this recipe's tree, so it
+        # lists only the outputs the recipe's build recorded. The recipe's
+        # build always writes the record: missing or empty is a fault, not
+        # a cue to index every package in the directory.
+        manifest="$SRC/.artifacts/$DIR"
+        [[ -s $manifest ]] || { echo "::error::no ownership record at $manifest"; exit 1; }
+        filelist=()
+        mapfile -t filelist < "$manifest"
+        for i in "${!filelist[@]}"; do filelist[i]="$SRC/${filelist[i]}"; done
+        for f in "${filelist[@]}"; do
           [[ -e $f ]] || continue
           name=${f##*/}
           [[ $name =~ ^[A-Za-z0-9@_+][A-Za-z0-9@._+:-]*\.pkg\.tar\.zst$ && ${#name} -le 251 ]] || {
