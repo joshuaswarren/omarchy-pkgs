@@ -48,6 +48,7 @@ def build_test_list():
     # without consuming a CPU worker slot, overlapping their waits for free.
     off_cpu = [
         ("published-build-plan", ["./tests/published-build-plan.sh"], {}),
+        ("in-repo-deps", ["./tests/in-repo-deps.sh"], {}),
         ("aurora-edge/review", ["python", "tests/aurora-edge/review.py"], {}),
         ("neovim-clipboard-tmux", ["python", "tests/neovim-clipboard-tmux.py"], {}),
     ]
