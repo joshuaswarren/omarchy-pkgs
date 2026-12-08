@@ -27,22 +27,22 @@ pack_packages() {
   tar -cf "$out" -C "$dir" -- "${files[@]##*/}"
 }
 
-# pack_owned_packages <dir> <package> <tar>: like pack_packages, but when
-# <dir>/.artifacts/<package> exists only the files that recipe recorded.
-# A plan that staged in-tree deps into the build drops their outputs flat
-# beside the recipe's own; an artifact labelled with the recipe's tree
-# must not carry them, or publish could unpack stale dep bytes over the
-# dep job's own artifact.
+# pack_owned_packages <dir> <package> <tar>: only the files <dir>/.artifacts/
+# <package> records, into <tar>. A plan that staged in-tree deps into the
+# build drops their outputs flat beside the recipe's own; an artifact
+# labelled with the recipe's tree must not carry them, or publish could
+# unpack stale dep bytes over the dep job's own artifact. The recipe's
+# build always writes the record, so a missing or empty one is a fault,
+# not a cue to pack everything. Whole-run packaging (release-rc) calls
+# pack_packages instead.
 pack_owned_packages() {
   local dir=$1 pkg=$2 out=$3
   local manifest="$dir/.artifacts/$pkg"
-  if [[ -s $manifest ]]; then
-    local files=()
-    mapfile -t files < "$manifest"
-    tar -cf "$out" -C "$dir" -- "${files[@]}"
-  else
-    pack_packages "$dir" "$out"
-  fi
+  [[ -s $manifest ]] || {
+    echo "pack_owned_packages: no ownership record at $manifest" >&2; return 1; }
+  local files=()
+  mapfile -t files < "$manifest"
+  tar -cf "$out" -C "$dir" -- "${files[@]}"
 }
 
 # plan_slots <pkgbase map> <build-output dir> <already-published file>: map a

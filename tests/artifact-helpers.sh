@@ -79,3 +79,24 @@ out=$(printf 'ghost ghost x86_64 edge x86_64\n' | plan_slots "$T/map" "$T/slots/
 echo "ghost x86_64" > "$T/skip"
 out=$(printf 'ghost ghost x86_64 edge x86_64\n' | plan_slots "$T/map" "$T/slots/edge" "$T/skip" 2>&1) \
   && [[ -z $out ]] && pass "plan_slots: an already-published entry may have no files" || fail "already-published: ${out:-accepted with output}"
+
+# ---- pack_owned_packages: a recipe-labelled artifact carries only its own --
+mkdir -p "$T/owned/.artifacts"
+echo own > "$T/owned/consumer-1-1-any.pkg.tar.zst"
+echo dep > "$T/owned/dep-1-1-any.pkg.tar.zst"
+
+# Without an ownership record a recipe-labelled artifact must fail, not
+# sweep the dep's output into the consumer's tar (publish would let it
+# overwrite the dep job's own artifact).
+if pack_owned_packages "$T/owned" consumer "$T/o1.tar" 2>/dev/null; then
+  fail "a missing ownership record still packed"
+else pass "pack_owned_packages: a missing record refuses"; fi
+: > "$T/owned/.artifacts/consumer"
+if pack_owned_packages "$T/owned" consumer "$T/o2.tar" 2>/dev/null; then
+  fail "an empty ownership record still packed"
+else pass "pack_owned_packages: an empty record refuses"; fi
+
+echo "consumer-1-1-any.pkg.tar.zst" > "$T/owned/.artifacts/consumer"
+pack_owned_packages "$T/owned" consumer "$T/o3.tar" || fail "pack_owned"
+[[ "$(tar -tf "$T/o3.tar" | tr '\n' ' ')" == "consumer-1-1-any.pkg.tar.zst " ]] \
+  && pass "pack_owned_packages: only the recorded file is packed" || fail "owned tar: $(tar -tf "$T/o3.tar" | tr '\n' ' ')"
