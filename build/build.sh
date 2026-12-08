@@ -929,6 +929,51 @@ if [[ -n "$PACKAGES" ]]; then
       exit 1
     fi
   done
+
+  # A named package's dependencies can live in this tree and not yet in the
+  # channel — a new package whose first publish is pending, or a dep a change
+  # introduces. makepkg resolves them with -s, so the channel miss fails the
+  # consumer's build; pull those dep recipes into the plan. A dep the channel
+  # already resolves is left to pacman, same as before.
+  declare -A inrepo_dir=()
+  while IFS= read -r cand_dir; do
+    cand_names_out=$(read_pkgbuild_pkgnames "$cand_dir") || continue
+    while IFS= read -r produced_name; do
+      [[ -n "$produced_name" ]] && inrepo_dir["$produced_name"]=$(basename "$cand_dir")
+    done <<< "$cand_names_out"
+  done < <(package_dirs)
+
+  declare -A queued=()
+  for pkg_name in $PACKAGES; do
+    queued["$pkg_name"]=1
+  done
+  dep_frontier=("${PACKAGES_TO_BUILD[@]}")
+  while (( ${#dep_frontier[@]} )); do
+    next_frontier=()
+    for pkg in "${dep_frontier[@]}"; do
+      pkg_deps_out=$(get_package_deps "$pkg") || continue
+      while IFS= read -r dep; do
+        [[ -n "$dep" ]] || continue
+        dep_name="${inrepo_dir[$dep]:-}"
+        [[ -n "$dep_name" && -z "${queued[$dep_name]:-}" ]] || continue
+        queued["$dep_name"]=1
+        [[ -z $(get_local_version "$dep") ]] || continue
+        dep_dir=$(find_package_dir "$dep_name") || continue
+        package_builds_for_mirror "$dep_dir" "$MIRROR" || continue
+        arch_rc=0
+        should_build_for_arch "$dep_name" || arch_rc=$?
+        (( arch_rc == 0 )) || continue
+        needs_rc=0
+        check_needs_build "$dep_name" || needs_rc=$?
+        if (( needs_rc == 0 )); then
+          echo "  + $dep_name - in-tree dependency of $pkg missing from $MIRROR; building first"
+          PACKAGES_TO_BUILD+=("$dep_name")
+          next_frontier+=("$dep_name")
+        fi
+      done <<< "$pkg_deps_out"
+    done
+    dep_frontier=("${next_frontier[@]}")
+  done
 else
   # Build all packages that need updates from the relevant directories
   collected_pkgs=$(collect_packages) || exit 1
