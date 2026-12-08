@@ -631,7 +631,11 @@ build_package() {
     # dir does not) so the CI pack step can bind an artifact labelled with
     # this recipe's tree to exactly these files: in-tree deps staged for
     # the build land flat beside them but publish under their own label.
+    # World-writable: the container's builder owns what it writes here,
+    # but the output dir itself is created by the outer bin/build, whose
+    # rm -rf cleanup must still be able to unlink this directory's files.
     mkdir -p "$BUILD_PLAN_DIR/artifacts" "$BUILD_OUTPUT_DIR/.artifacts" || return 1
+    chmod 0777 "$BUILD_OUTPUT_DIR/.artifacts" || return 1
     printf '%s\n' "${new_pkgs[@]}" > "$BUILD_PLAN_DIR/artifacts/$pkg" || return 1
     printf '%s\n' "${new_pkgs[@]}" > "$BUILD_OUTPUT_DIR/.artifacts/$pkg" || return 1
 
