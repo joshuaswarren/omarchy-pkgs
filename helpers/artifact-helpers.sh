@@ -27,6 +27,24 @@ pack_packages() {
   tar -cf "$out" -C "$dir" -- "${files[@]##*/}"
 }
 
+# pack_owned_packages <dir> <package> <tar>: like pack_packages, but when
+# <dir>/.artifacts/<package> exists only the files that recipe recorded.
+# A plan that staged in-tree deps into the build drops their outputs flat
+# beside the recipe's own; an artifact labelled with the recipe's tree
+# must not carry them, or publish could unpack stale dep bytes over the
+# dep job's own artifact.
+pack_owned_packages() {
+  local dir=$1 pkg=$2 out=$3
+  local manifest="$dir/.artifacts/$pkg"
+  if [[ -s $manifest ]]; then
+    local files=()
+    mapfile -t files < "$manifest"
+    tar -cf "$out" -C "$dir" -- "${files[@]}"
+  else
+    pack_packages "$dir" "$out"
+  fi
+}
+
 # plan_slots <pkgbase map> <build-output dir> <already-published file>: map a
 # resolved publish plan onto the (channel, architecture) slots it writes.
 #

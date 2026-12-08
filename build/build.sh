@@ -627,8 +627,13 @@ build_package() {
 
     # A release may publish successful builds even when a peer fails. Record
     # outputs only after this package's entire split build has completed.
-    mkdir -p "$BUILD_PLAN_DIR/artifacts" || return 1
+    # The .artifacts copy under the output dir survives the run (the plan
+    # dir does not) so the CI pack step can bind an artifact labelled with
+    # this recipe's tree to exactly these files: in-tree deps staged for
+    # the build land flat beside them but publish under their own label.
+    mkdir -p "$BUILD_PLAN_DIR/artifacts" "$BUILD_OUTPUT_DIR/.artifacts" || return 1
     printf '%s\n' "${new_pkgs[@]}" > "$BUILD_PLAN_DIR/artifacts/$pkg" || return 1
+    printf '%s\n' "${new_pkgs[@]}" > "$BUILD_OUTPUT_DIR/.artifacts/$pkg" || return 1
 
     echo "    Successfully built $pkg"
     return 0
