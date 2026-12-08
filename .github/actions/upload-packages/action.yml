@@ -54,7 +54,7 @@ runs:
         [[ -s $manifest ]] || { echo "::error::no ownership record at $manifest"; exit 1; }
         filelist=()
         mapfile -t filelist < "$manifest"
-        for i in "${!filelist[@]}"; do filelist[$i]="$SRC/${filelist[$i]}"; done
+        for i in "${!filelist[@]}"; do filelist[i]="$SRC/${filelist[i]}"; done
         for f in "${filelist[@]}"; do
           [[ -e $f ]] || continue
           name=${f##*/}
