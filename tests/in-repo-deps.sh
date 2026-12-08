@@ -109,3 +109,16 @@ fi
 grep -q 'split-producer 1-1 is partially published (missing: split-b)' "$TEST_ROOT/plan.log"
 [[ ! -e "$TEST_ROOT/plan/packages" ]]
 printf 'PASS: partially published in-tree dep fails the plan\n'
+
+# Same channel, recipe bumped to 1-2: the published split-a edge must not
+# mark the recipe seen, or the unpublished split-b edge is never evaluated
+# and the plan silently drops to the consumer alone. Both depends orders
+# pull the recipe in.
+sed -i 's/^pkgrel=1/pkgrel=2/' "$TEST_ROOT/pkgbuilds/split-producer/PKGBUILD"
+fixture split-consumer-ab 'split-a split-b'
+fixture split-consumer-ba 'split-b split-a'
+plan split-consumer-ab
+diff -u <(printf 'split-producer\nsplit-consumer-ab\n') "$TEST_ROOT/plan/packages"
+plan split-consumer-ba
+diff -u <(printf 'split-producer\nsplit-consumer-ba\n') "$TEST_ROOT/plan/packages"
+printf 'PASS: a published sibling pkgname does not mark its recipe seen\n'

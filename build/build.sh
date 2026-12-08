@@ -956,8 +956,8 @@ if [[ -n "$PACKAGES" ]]; then
         [[ -n "$dep" ]] || continue
         dep_name="${inrepo_dir[$dep]:-}"
         [[ -n "$dep_name" && -z "${queued[$dep_name]:-}" ]] || continue
-        queued["$dep_name"]=1
         [[ -z $(get_local_version "$dep") ]] || continue
+        queued["$dep_name"]=1
         dep_dir=$(find_package_dir "$dep_name") || continue
         package_builds_for_mirror "$dep_dir" "$MIRROR" || continue
         arch_rc=0
