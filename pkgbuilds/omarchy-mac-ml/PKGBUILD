@@ -2,41 +2,15 @@
 
 pkgname=omarchy-mac-ml
 pkgver=1
-pkgrel=4
+pkgrel=5
 pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for Apple Silicon Macs'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
 url='https://github.com/omacom/omarchy-pkgs'
 license=('MIT')
 depends=('omarchy-mlx' 'omarchy-mlx-vulkan' 'omarchy-ane-dkms' 'mil-hwx-compiler'
-         'python' 'speakerguardd')
-backup=('usr/lib/omarchy-mlx/voice-models.env')
-source=("omarchy-voice"
-        "omarchy-voice.service"
-        "omarchy-voice-models.sh"
-        "omarchy-voice-models.env"
-        "omarchy-mac-ml.install")
-sha256sums=('2700186c2e21752c04b2ac32c70ec4c3caf3c40e122c22e28cc9dc7a0b328bd8'
-            '4dacc21ff1740ac56190da3c18010cf7cce1000fc94f107d88944b77d2f794c1'
-            '00c826c0b2e5af098a264cdcfd7c4e525d623d6b39b60363d967d475b1d61b94'
-            '644d0d39195414e65381223d3c452eb9d675e5108eb5c537517c757c010b50dc'
-            'd491bb3c41458f11c8199f4d0cb5088020b707f9a5c29ea2cd645310d48afe3b')
+         'omarchy-mlx-voice')
 
 package() {
-  cd "$srcdir"
-
-  # Voice runtime venv: system-site-packages so the venv sees the MLX and
-  # ANE python packages installed by omarchy-mlx / omarchy-ane-dkms, with a
-  # private bin for the omarchy-voice entry points.
-  install -d "$pkgdir/usr/lib/omarchy-mlx"
-  python3 -m venv --system-site-packages "$pkgdir/usr/lib/omarchy-mlx/venv"
-
-  install -Dm755 omarchy-voice "$pkgdir/usr/bin/omarchy-voice"
-  install -Dm755 omarchy-voice-models.sh "$pkgdir/usr/lib/omarchy-mlx/omarchy-voice-models.sh"
-  install -Dm644 omarchy-voice.service "$pkgdir/usr/lib/systemd/user/omarchy-voice.service"
-  install -Dm644 omarchy-voice-models.env "$pkgdir/usr/lib/omarchy-mlx/voice-models.env"
-
-  # Model download is a separate, explicit step: the package stays a valid
-  # offline runtime and the models land in the operator-chosen directory.
-  install -d "$pkgdir/usr/lib/omarchy-mlx/models"
+  :
 }
