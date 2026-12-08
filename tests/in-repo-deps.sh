@@ -24,8 +24,9 @@ fixture() {
 
 db_entry() {
   local name=$1 version=$2
+  local base=${3:-$name}
   mkdir -p "$TEST_ROOT/db/$name-$version"
-  printf '%%NAME%%\n%s\n\n%%BASE%%\n%s\n\n%%VERSION%%\n%s\n' "$name" "$name" "$version" > "$TEST_ROOT/db/$name-$version/desc"
+  printf '%%NAME%%\n%s\n\n%%BASE%%\n%s\n\n%%VERSION%%\n%s\n' "$name" "$base" "$version" > "$TEST_ROOT/db/$name-$version/desc"
 }
 
 plan() {
@@ -94,3 +95,17 @@ ARCH=x86_64 MIRROR=edge DRY_RUN=true PACKAGES='' \
 diff -u <(printf 'consumer\ndep-new\nleaf\nmid\nsplit-consumer\nsplit-producer\n' | sort) \
   <(sort "$TEST_ROOT/plan/packages")
 printf 'PASS: unscoped plan unchanged\n'
+
+# A split recipe only partially published to the channel is a hard error,
+# not a skippable dep: split-a sits in the db at 1-1 while its sibling
+# split-b is absent. The plan propagates check_needs_build's error instead
+# of writing a consumer-only plan that fails on target not found.
+db_entry split-a 1-1 split-producer
+tar --zstd -cf "$TEST_ROOT/repo/omarchy.db.tar.zst" -C "$TEST_ROOT/db" .
+if plan split-consumer; then
+  echo 'FAIL: partially published in-tree dep did not stop the plan' >&2
+  exit 1
+fi
+grep -q 'split-producer 1-1 is partially published (missing: split-b)' "$TEST_ROOT/plan.log"
+[[ ! -e "$TEST_ROOT/plan/packages" ]]
+printf 'PASS: partially published in-tree dep fails the plan\n'

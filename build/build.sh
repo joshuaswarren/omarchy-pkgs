@@ -962,13 +962,20 @@ if [[ -n "$PACKAGES" ]]; then
         package_builds_for_mirror "$dep_dir" "$MIRROR" || continue
         arch_rc=0
         should_build_for_arch "$dep_name" || arch_rc=$?
-        (( arch_rc == 0 )) || continue
+        if (( arch_rc == 1 )); then
+          continue
+        elif (( arch_rc != 0 )); then
+          echo "==> ERROR: Failed to read PKGBUILD for $dep_name" >&2
+          exit 1
+        fi
         needs_rc=0
         check_needs_build "$dep_name" || needs_rc=$?
         if (( needs_rc == 0 )); then
           echo "  + $dep_name - in-tree dependency of $pkg missing from $MIRROR; building first"
           PACKAGES_TO_BUILD+=("$dep_name")
           next_frontier+=("$dep_name")
+        elif (( needs_rc != 1 )); then
+          exit 1
         fi
       done <<< "$pkg_deps_out"
     done
