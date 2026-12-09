@@ -2,8 +2,8 @@
 
 pkgname=omarchy-ane-dkms
 _srcname=omarchy-ane
-pkgver=0.5.13
-pkgrel=1
+pkgver=0.5.14
+pkgrel=2  # SLOT(G615-ane-h18-tag): dkms.conf still lacks BUILT_MODULE_NAME[2]=ane_h18 (v0.5.14 checked 2026-12-04); pkgver follows the ane tag when it lands
 pkgdesc='Apple Neural Engine kernel modules for Apple Silicon Macs (DKMS, for kernels without the in-tree driver)'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
@@ -19,7 +19,7 @@ optdepends=('linux-aurora-headers: build the modules for linux-aurora'
 # the ABI, not on a package version.
 provides=('omarchy-ane-abi=1')
 source=("$_srcname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('8912e3f66b082b568ec5926f4868e48d8f9de0a0bc39c43e96293047e7d4243f')
+sha256sums=('d291dc57eeeb9f9e5798afe18c8e331bac938e48a3e92dfb16a968787b6703c9')
 
 prepare() {
   # The DKMS source tree: dkms.conf, ane/Makefile, ane/ane_stats_show.c,
@@ -31,6 +31,11 @@ prepare() {
   cp -r "$src/dkms.conf" "$dst/"
   cp -r "$src/ane/Makefile" "$src/ane/ane_stats_show.c" "$src/ane/include" \
     "$src/ane/src" "$src/ane/t6021" "$dst/ane/"
+  # G615 (M6, T8152): ane_h18 ships as DKMS source, never as a staged ko: a ko is
+  # vermagic-locked to one build of 7.1.12-aurora-m6usb-ARCH and breaks on any rebuild.
+  # SLOT(G615-ane-h18-tag): needs an omarchy-ane release tag that carries ane/h18 and its
+  # dkms.conf BUILT_MODULE entry; bump pkgver/sha256sums to that tag before merge.
+  cp -r "$src/ane/h18" "$dst/ane/"
   sed -i "s/@PKGVER@/$pkgver/" "$dst/dkms.conf"
 }
 
@@ -45,7 +50,16 @@ check() {
   local rc=0
   fakeroot dkms "${dkms_options[@]}" build "$_srcname/$pkgver" || rc=$?
   case $rc in
-    0) ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021}.ko* ;;
+    0)
+      # The ane_h18 ko expectation is conditional on the staged dkms.conf
+      # carrying its BUILT_MODULE entry (SLOT(G615-ane-h18-tag) upstream):
+      # until the ane tag lands, ane_h18 builds as source-only and the
+      # check() gate must not fail the package on the missing ko.
+      if grep -q 'ane_h18' "$srcdir/dkms/$_srcname-$pkgver/dkms.conf" 2>/dev/null; then
+        ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021,ane_h18}.ko*
+      else
+        ls "$srcdir/check/dkms/$_srcname/$pkgver/$kver"/*/module/{ane,ane_t6021}.ko*
+      fi ;;
     77)
       # dkms.conf BUILD_EXCLUSIVE_CONFIG="!CONFIG_DRM_ACCEL_ANE": a kernel that
       # ships the in-tree ANE driver keeps its own modules.

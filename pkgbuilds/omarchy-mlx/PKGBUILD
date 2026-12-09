@@ -3,22 +3,28 @@
 pkgbase=omarchy-mlx
 pkgname=(omarchy-mlx omarchy-mlx-vulkan)
 pkgver=0.7.40
-pkgrel=4
+pkgrel=6
 arch=('aarch64')
 url='https://github.com/joshuaswarren/omarchy-mlx'
 # The two packages publish together, so the tested wheel and the Vulkan driver
 # it was qualified on can never skew.
-_wheel=mlx_omarchy-0.32.4.dev202611101859+7ec53476-cp314-cp314-linux_aarch64.whl
+# SLOT(G609-wheel-pin): the M6 (T8152) row ships only once G609's m6-qual receipt names the
+# qualified wheel; set _wheel and its sha256 to that wheel, or keep this one if G609 qualifies it.
+# v0.7.40 plus #460 (joshuaswarren/omarchy-mlx 62bdb47c): when the packaged ICD finds no supported
+# device (a chip the packaged Mesa does not know, such as the M5 Max), retry once on the system ICD.
+_wheel=mlx_omarchy-0.32.4.dev202612081328+62bdb47c-cp314-cp314-linux_aarch64.whl
 _vendor=omarchy-mlx-vendor-wheels-v$pkgver-cp314-aarch64.tar
-# The Honeykrisp Vulkan driver: joshuaswarren/mesa-1 tag g13g-coopmat-pin-20261130
-# (honeykrisp shipped line at 1650fc1a33fee: G13-only cooperative-matrix
-# advertisement, VK_KHR_cooperative_matrix default-on, VK_KHR_shader_bfloat16
-# with bf16 cooperative matrices. Measured on the 13-inch M1, G401 row
-# 2026-11-30: packaged 69bde15340 vs this line, 3-pair ABBA, token-identical).
-# The m3-g15g-pin lineage is a sibling branch (merge-base 7cda7850edd1) and
-# does not carry the G13 coopmat/bf16 work.
-_mesa_commit=1650fc1a33feecd21fa823f56b1119d3b5eb563f
-_mesa_tag=g13g-coopmat-pin-20261130
+# The Honeykrisp Vulkan driver: joshuaswarren/mesa-1 tag aurora-ea19aab-pin-20261207,
+# aurora-silicon/mesa ea19aab59df4: the source of vulkan-aurora 26.3.0_devel.20261207.
+# It admits the kernel 7.3 DRM driver name "aurora" and carries upstream's
+# cooperative-matrix lowering (agx_nir_lower_cmat.c). The 20261130 G13G pin
+# (1650fc1a33) matched only "asahi", so on 7.3 kernels it enumerated zero devices
+# and every host fell back to the stock driver. Measured on the 13-inch M1, G401
+# 2026-12-08: the system ICD built from this source beat the aurora-patched G13G
+# pin (03dd9148f9) on prefill by 4.3-4.6% (2B/4B ctx512, 2B ctx2048) and 0.9%
+# (4B ctx2048), 3-pair ABBA, token-identical.
+_mesa_commit=ea19aab59df498c7c0e213035fb06e6c114d10d0
+_mesa_tag=aurora-ea19aab-pin-20261207
 # The driver reports this in driverInfo as "git-<sha>"; the runtime compares it.
 _mesa_sha=${_mesa_commit:0:10}
 makedepends=('clang' 'elfutils' 'expat' 'glslang' 'libclc' 'libdrm' 'llvm' 'meson'
@@ -41,9 +47,9 @@ source=("omarchy-mlx-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
 noextract=("$_wheel" "$_vendor")
 sha256sums=(
             '8da755708fce0b9a29fa04d570d90d6acb3964f94cfbff708625aeb495016192'
-            '5e7ab221771a006e677874c23a833ad5a8b3d7f1b839e0d56ccca6a1f2c6b82c'
+            '5ec0285a368341bebb6dcff6d2be42084a675ed2cf18ba5a981ccb95341a052a'
             'b909e477785fce58cbd91a731569ec3fa70656dc5d34d7c907128423ad9caaff'
-            '55cac71218b0a27ae6280509751d2f599eacaa4f3abfe61c6877019f9e823aa0'
+            '8e1d5b683bda1cfb8fdbe72350ad744e6eaf4d8bed4325737a463679962cc129'
             )
 
 prepare() {
