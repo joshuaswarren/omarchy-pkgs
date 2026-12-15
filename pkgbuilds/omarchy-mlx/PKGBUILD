@@ -3,9 +3,11 @@
 pkgbase=omarchy-mlx
 pkgname=omarchy-mlx
 pkgver=0.7.40
-pkgrel=7
+pkgrel=8
 arch=('aarch64')
 url='https://github.com/joshuaswarren/omarchy-mlx'
+pkgdesc='MLX inference for Apple Silicon Macs on Linux: Vulkan GPU plus ANE acceleration'
+license=('MIT')
 # JOSHUA #12780: the private Honeykrisp ICD package (omarchy-mlx-vulkan) is
 # retired; the runtime prefers the system vulkan-aurora driver and only falls
 # back to a packaged ICD on a host with no system Honeykrisp ICD.
