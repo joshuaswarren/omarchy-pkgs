@@ -2,7 +2,7 @@
 
 pkgname=omarchy-mac-ml
 pkgver=1
-pkgrel=5
+pkgrel=6
 pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for Apple Silicon Macs'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
