@@ -1,36 +1,23 @@
 # Maintainer: Joshua Warren <816217+joshuaswarren@users.noreply.github.com>
 
 pkgbase=omarchy-mlx
-pkgname=(omarchy-mlx omarchy-mlx-vulkan)
+pkgname=omarchy-mlx
 pkgver=0.7.40
-pkgrel=6
+pkgrel=8
 arch=('aarch64')
 url='https://github.com/joshuaswarren/omarchy-mlx'
-# The two packages publish together, so the tested wheel and the Vulkan driver
-# it was qualified on can never skew.
+pkgdesc='MLX inference for Apple Silicon Macs on Linux: Vulkan GPU plus ANE acceleration'
+license=('MIT')
+# JOSHUA #12780: the private Honeykrisp ICD package (omarchy-mlx-vulkan) is
+# retired; the runtime prefers the system vulkan-aurora driver and only falls
+# back to a packaged ICD on a host with no system Honeykrisp ICD.
 # SLOT(G609-wheel-pin): the M6 (T8152) row ships only once G609's m6-qual receipt names the
 # qualified wheel; set _wheel and its sha256 to that wheel, or keep this one if G609 qualifies it.
 # v0.7.40 plus #460 (joshuaswarren/omarchy-mlx 62bdb47c): when the packaged ICD finds no supported
 # device (a chip the packaged Mesa does not know, such as the M5 Max), retry once on the system ICD.
 _wheel=mlx_omarchy-0.32.4.dev202612081328+62bdb47c-cp314-cp314-linux_aarch64.whl
 _vendor=omarchy-mlx-vendor-wheels-v$pkgver-cp314-aarch64.tar
-# The Honeykrisp Vulkan driver: joshuaswarren/mesa-1 tag aurora-ea19aab-pin-20261207,
-# aurora-silicon/mesa ea19aab59df4: the source of vulkan-aurora 26.3.0_devel.20261207.
-# It admits the kernel 7.3 DRM driver name "aurora" and carries upstream's
-# cooperative-matrix lowering (agx_nir_lower_cmat.c). The 20261130 G13G pin
-# (1650fc1a33) matched only "asahi", so on 7.3 kernels it enumerated zero devices
-# and every host fell back to the stock driver. Measured on the 13-inch M1, G401
-# 2026-12-08: the system ICD built from this source beat the aurora-patched G13G
-# pin (03dd9148f9) on prefill by 4.3-4.6% (2B/4B ctx512, 2B ctx2048) and 0.9%
-# (4B ctx2048), 3-pair ABBA, token-identical.
-_mesa_commit=ea19aab59df498c7c0e213035fb06e6c114d10d0
-_mesa_tag=aurora-ea19aab-pin-20261207
-# The driver reports this in driverInfo as "git-<sha>"; the runtime compares it.
-_mesa_sha=${_mesa_commit:0:10}
-makedepends=('clang' 'elfutils' 'expat' 'glslang' 'libclc' 'libdrm' 'llvm' 'meson'
-             'patch' 'python' 'python-mako' 'python-packaging' 'python-yaml'
-             'spirv-llvm-translator' 'spirv-tools' 'zstd'
-             'blas' 'gcc-libs' 'lapack' 'llvm-libs' 'openblas' 'vulkan-icd-loader')
+makedepends=('python' 'patch')
 # check() imports the staged venv's mlx.core, which loads these shared
 # libraries at import. Per-package depends are not installed at check() time
 # in a fresh makepkg container, so they must come from pkgbase-level checkdepends.
@@ -42,20 +29,15 @@ checkdepends=('openblas' 'lapack' 'blas' 'vulkan-icd-loader')
 options=('!debug' '!lto' '!strip')
 source=("omarchy-mlx-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         "$_wheel::$url/releases/download/v$pkgver/${_wheel//+/%2B}"
-        "$_vendor::$url/releases/download/v$pkgver/$_vendor"
-        "mesa-$_mesa_tag.tar.gz::https://github.com/joshuaswarren/mesa-1/archive/refs/tags/$_mesa_tag.tar.gz")
+        "$_vendor::$url/releases/download/v$pkgver/$_vendor")
 noextract=("$_wheel" "$_vendor")
 sha256sums=(
             '8da755708fce0b9a29fa04d570d90d6acb3964f94cfbff708625aeb495016192'
             '5ec0285a368341bebb6dcff6d2be42084a675ed2cf18ba5a981ccb95341a052a'
             'b909e477785fce58cbd91a731569ec3fa70656dc5d34d7c907128423ad9caaff'
-            '8e1d5b683bda1cfb8fdbe72350ad744e6eaf4d8bed4325737a463679962cc129'
             )
 
 prepare() {
-  # The tag archive extracts to mesa-1-<tag>; build() and the license install
-  # address the tree by commit.
-  mv "mesa-1-$_mesa_tag" "mesa-1-$_mesa_commit"
   rm -rf vendor
   mkdir vendor
   tar -xf "$_vendor" -C vendor --strip-components=1
@@ -128,31 +110,6 @@ PY
 }
 
 build() {
-  # Vulkan driver only: no GL, no gallium drivers, no window systems, no layers.
-  # The tarball has no .git; git_sha1.h is generated at compile time from this.
-  export MESA_GIT_SHA1_OVERRIDE=$_mesa_sha
-  meson setup "mesa-1-$_mesa_commit" build-mesa \
-    --prefix=/usr \
-    --libdir=lib \
-    --buildtype=release \
-    -Db_ndebug=true \
-    -Dvulkan-drivers=asahi \
-    -Dgallium-drivers= \
-    -Dplatforms= \
-    -Dvulkan-layers= \
-    -Dopengl=false \
-    -Dgles1=disabled \
-    -Dgles2=disabled \
-    -Degl=disabled \
-    -Dgbm=disabled \
-    -Dglx=disabled \
-    -Dllvm=enabled \
-    -Dshared-llvm=enabled \
-    -Dvalgrind=disabled \
-    -Dbuild-tests=false
-  meson compile -C build-mesa
-  DESTDIR="$srcdir/mesa-stage" meson install -C build-mesa
-
   # The system venv and launchers, built offline from the hash-locked wheels.
   cd "omarchy-mlx-$pkgver"
   MLX_OMARCHY_CONV_RING=0 bash install.sh --system \
@@ -164,7 +121,6 @@ build() {
 }
 
 check() {
-  grep -aq "(git-$_mesa_sha)" "$srcdir/mesa-stage/usr/lib/libvulkan_asahi.so"
   "$srcdir/stage/usr/lib/omarchy-mlx/venv/bin/python" \
     -c 'import mlx.core, mlx_omarchy_paths, mlx_omarchy_serve'
   # The staged venv must carry the wheel this recipe names. A bundle that
@@ -212,35 +168,12 @@ package_omarchy-mlx() {
   install=omarchy-mlx.install
   license=('MIT')
   groups=('omarchy-platform-apple-silicon')
-  depends=("omarchy-mlx-vulkan=$pkgver-$pkgrel" 'python>=3.14' 'python<3.15'
+  depends=('vulkan-aurora' 'python>=3.14' 'python<3.15'
            'blas' 'gcc-libs' 'glibc' 'lapack' 'openblas' 'patch' 'vulkan-icd-loader')
+  # JOSHUA #12780: omarchy-mlx-vulkan is retired; take it over on upgrade.
+  replaces=('omarchy-mlx-vulkan')
+  conflicts=('omarchy-mlx-vulkan')
   optdepends=('omarchy-ane-abi: Apple Neural Engine execution on qualified chips (omarchy-ane-dkms)')
   cp -a "$srcdir/stage/usr" "$pkgdir/usr"
 }
 
-package_omarchy-mlx-vulkan() {
-  pkgdesc='Honeykrisp Vulkan driver for omarchy-mlx only (private ICD, not used by other programs)'
-  license=('MIT AND BSD-3-Clause AND SGI-B-2.0')
-  groups=('omarchy-platform-apple-silicon')
-  depends=('expat' 'gcc-libs' 'glibc' 'libdrm' 'libelf' 'llvm-libs' 'spirv-tools' 'zstd')
-  conflicts=('mesa-honeykrisp-omarchy')
-
-  local dir=/usr/lib/omarchy-mlx/vulkan
-  install -Dm755 "$srcdir/mesa-stage/usr/lib/libvulkan_asahi.so" "$pkgdir$dir/libvulkan_asahi.so"
-  # The ICD manifest stays out of the loader's search path; only omarchy-mlx
-  # names it. library_path is absolute.
-  python - "$srcdir/mesa-stage/usr/share/vulkan/icd.d/asahi_icd.aarch64.json" \
-    "$pkgdir$dir/honeykrisp_icd.aarch64.json" "$dir/libvulkan_asahi.so" <<'PY'
-import json, sys
-src, dst, lib = sys.argv[1:]
-manifest = json.load(open(src))
-manifest["ICD"]["library_path"] = lib
-with open(dst, "w") as f:
-    json.dump(manifest, f, indent=4)
-    f.write("\n")
-PY
-  chmod 644 "$pkgdir$dir/honeykrisp_icd.aarch64.json"
-  printf '%s\n' "$_mesa_sha" | install -Dm644 /dev/stdin "$pkgdir$dir/mesa-git-sha"
-  install -Dm644 "$srcdir/mesa-1-$_mesa_commit/docs/license.rst" \
-    "$pkgdir/usr/share/licenses/$pkgname/license.rst"
-}
