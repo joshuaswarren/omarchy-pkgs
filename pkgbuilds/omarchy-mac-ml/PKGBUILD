@@ -8,7 +8,7 @@ arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
 url='https://github.com/omacom/omarchy-pkgs'
 license=('MIT')
-depends=('omarchy-mlx' 'omarchy-mlx-vulkan' 'omarchy-ane-dkms' 'mil-hwx-compiler'
+depends=('omarchy-mlx' 'omarchy-ane-dkms' 'mil-hwx-compiler'
          'omarchy-mlx-voice')
 
 package() {
