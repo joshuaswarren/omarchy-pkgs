@@ -51,6 +51,7 @@
  {"dir":"omarchy-dev","kind":"provides","name":"omarchy","arches":["aarch64","x86_64"]},
  {"dir":"omarchy-mac-boot","kind":"replaces","name":"omarchy-apple-boot","arches":["aarch64"]},
  {"dir":"omarchy-mac-boot","kind":"replaces","name":"omarchy-first-boot","arches":["aarch64"]},
+ {"dir":"omarchy-mlx","kind":"replaces","name":"omarchy-mlx-vulkan","arches":["aarch64"]},
  {"dir":"omarchy-settings-dev","kind":"provides","name":"omarchy-settings","arches":["aarch64","x86_64"]},
  {"dir":"omasnap-git","kind":"provides","name":"omasnap","arches":["aarch64","x86_64"]},
  {"dir":"quickshell-git","kind":"provides","name":"quickshell","arches":["aarch64","x86_64"]},
