@@ -2,7 +2,7 @@
 
 pkgname=omarchy-mac-ml
 pkgver=1
-pkgrel=6
+pkgrel=7
 pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for Apple Silicon Macs'
 arch=('aarch64')
 groups=('omarchy-platform-apple-silicon')
@@ -10,7 +10,9 @@ url='https://github.com/omacom/omarchy-pkgs'
 license=('MIT')
 depends=('omarchy-mlx' 'omarchy-ane-dkms' 'mil-hwx-compiler'
          'omarchy-mlx-voice')
+source=("LICENSE")
+sha256sums=('a74138dc7f24477a0bdb283cfa7651db16d31e82b17a0c79dd7fcc9bd275431f')
 
 package() {
-  :
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
