@@ -170,6 +170,9 @@ package_omarchy-mlx() {
   groups=('omarchy-platform-apple-silicon')
   depends=('vulkan-aurora' 'python>=3.14' 'python<3.15'
            'blas' 'gcc-libs' 'glibc' 'lapack' 'openblas' 'patch' 'vulkan-icd-loader')
+  # JOSHUA #12780: omarchy-mlx-vulkan is retired; take it over on upgrade.
+  replaces=('omarchy-mlx-vulkan')
+  conflicts=('omarchy-mlx-vulkan')
   optdepends=('omarchy-ane-abi: Apple Neural Engine execution on qualified chips (omarchy-ane-dkms)')
   cp -a "$srcdir/stage/usr" "$pkgdir/usr"
 }
