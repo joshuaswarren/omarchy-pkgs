@@ -3,19 +3,16 @@
 pkgbase=omarchy-mlx
 pkgname=omarchy-mlx
 pkgver=0.7.40
-pkgrel=8
+pkgrel=9
 arch=('aarch64')
 url='https://github.com/joshuaswarren/omarchy-mlx'
 pkgdesc='MLX inference for Apple Silicon Macs on Linux: Vulkan GPU plus ANE acceleration'
 license=('MIT')
-# JOSHUA #12780: the private Honeykrisp ICD package (omarchy-mlx-vulkan) is
-# retired; the runtime prefers the system vulkan-aurora driver and only falls
-# back to a packaged ICD on a host with no system Honeykrisp ICD.
+# The package uses the system vulkan-aurora driver; it ships no private ICD.
 # SLOT(G609-wheel-pin): the M6 (T8152) row ships only once G609's m6-qual receipt names the
 # qualified wheel; set _wheel and its sha256 to that wheel, or keep this one if G609 qualifies it.
-# v0.7.40 plus #460 (joshuaswarren/omarchy-mlx 62bdb47c): when the packaged ICD finds no supported
-# device (a chip the packaged Mesa does not know, such as the M5 Max), retry once on the system ICD.
-_wheel=mlx_omarchy-0.32.4.dev202612081328+62bdb47c-cp314-cp314-linux_aarch64.whl
+# v0.7.40 plus #460 and #2507: discover Aurora directly or retry it once after a stale private ICD.
+_wheel=mlx_omarchy-0.32.4.dev202612202204+43e42e08-cp314-cp314-linux_aarch64.whl
 _vendor=omarchy-mlx-vendor-wheels-v$pkgver-cp314-aarch64.tar
 makedepends=('python' 'patch')
 # check() imports the staged venv's mlx.core, which loads these shared
@@ -33,7 +30,7 @@ source=("omarchy-mlx-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
 noextract=("$_wheel" "$_vendor")
 sha256sums=(
             '8da755708fce0b9a29fa04d570d90d6acb3964f94cfbff708625aeb495016192'
-            '5ec0285a368341bebb6dcff6d2be42084a675ed2cf18ba5a981ccb95341a052a'
+            'dc50d325e3c0ee78ff1445619ba0a87f89da3100e71f385aec405982cf555071'
             'b909e477785fce58cbd91a731569ec3fa70656dc5d34d7c907128423ad9caaff'
             )
 
