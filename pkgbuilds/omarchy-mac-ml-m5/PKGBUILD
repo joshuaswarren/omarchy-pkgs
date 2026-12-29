@@ -1,0 +1,38 @@
+# Maintainer: Joshua Warren <816217+joshuaswarren@users.noreply.github.com>
+
+# Opt-in M5 (T6050 Pro/Max, T8152, H17/H18 generation) variant of
+# omarchy-mac-ml. The floors below are the first releases that carry M5
+# support; do not lower them:
+#   linux-aurora  >=7.3.0.aurora8: carries the T8152/j873g and T6050 ANE
+#     device-tree nodes and, when CONFIG_DRM_ACCEL_ANE is in-tree, the
+#     ANE driver itself (DKMS then excludes itself by design).
+#   omarchy-ane-dkms >=0.5.15: first tag whose dkms.conf builds ane_h18
+#     (v0.5.14 ships BUILT_MODULE_NAME[0..1]=ane,ane_t6021 only); ane_h18
+#     binds apple,t8152-ane/apple,t8132-ane. A T6050 of_match row is
+#     still pending upstream, so Pro/Max boards rely on the in-tree path.
+#   omarchy-mlx    >=0.7.40: current vendored wheel; M5 qualification runs
+#     the G504 ticket script before this floor moves.
+#   vulkan-aurora  >=26.3.0_devel.20261201: packaged pin admits the aurora
+#     DRM name (agx_drm_names.h) and maps chip_id 0x6050 -> G17S/G17C/G17D.
+#   mil-hwx-compiler >=0.1.0: ships the H17 compiler plugin.
+# The qualification kit (mlx-omarchy qualification-kit/, the m5_linux_mlx_kit
+# script) is not packaged; it runs from a source checkout.
+
+pkgname=omarchy-mac-ml-m5
+pkgver=1
+pkgrel=1
+pkgdesc='MLX on the GPU and Core ML models on the Neural Engine for Apple M5 Macs'
+arch=('aarch64')
+groups=('omarchy-platform-apple-silicon')
+url='https://github.com/omacom/omarchy-pkgs'
+license=('MIT')
+depends=('linux-aurora>=7.3.0.aurora8'
+         'omarchy-ane-dkms>=0.5.15'
+         'omarchy-mlx>=0.7.40'
+         'vulkan-aurora>=26.3.0_devel.20261201'
+         'mil-hwx-compiler>=0.1.0'
+         'omarchy-mlx-voice')
+
+package() {
+  :
+}
